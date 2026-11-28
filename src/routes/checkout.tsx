@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 import { useCart } from "@/lib/cart";
-import { cartTotals, CONTACT, formatINR, PRODUCTS } from "@/lib/products";
+import { cartTotals, CONTACT, displaySize, formatINR, getProductVariant, PRODUCTS } from "@/lib/products";
 import { OrderSummary } from "./cart";
 
 export const Route = createFileRoute("/checkout")({
@@ -68,14 +68,14 @@ function Checkout() {
       return;
     }
     setErrors({});
-    const items = lines.map((l) => ({ ...PRODUCTS[l.slug], qty: l.qty }));
+    const items = lines.map((l) => ({ ...PRODUCTS[l.slug], ...getProductVariant(PRODUCTS[l.slug], l.size), qty: l.qty }));
     const t = cartTotals(items);
     const orderId = `VIP-${Date.now().toString(36).toUpperCase()}`;
-    const order = { orderId, createdAt: new Date().toISOString(), customer: r.data, items: items.map((i) => ({ name: i.name, qty: i.qty, price: i.price })), total: t.total, paymentStatus: "pending" };
+    const order = { orderId, createdAt: new Date().toISOString(), customer: r.data, items: items.map((i) => ({ name: i.name, size: i.size, qty: i.qty, price: i.price })), total: t.total, paymentStatus: "pending" };
     sessionStorage.setItem("vip-last-order", JSON.stringify(order));
     const msg = [
       `New order request ${orderId}`,
-      ...order.items.map((i) => `• ${i.name} × ${i.qty} — ${formatINR(i.price * i.qty)}`),
+      ...order.items.map((i) => `• ${i.name} · ${displaySize(i.size)} × ${i.qty} — ${formatINR(i.price * i.qty)}`),
       `Total: ${formatINR(t.total)}`,
       `Name: ${r.data.name}`, `Mobile: ${r.data.mobile}`, `Email: ${r.data.email}`,
       `Address: ${r.data.address}, ${r.data.city}, ${r.data.state} ${r.data.postal}, ${r.data.country}`,
@@ -114,13 +114,17 @@ function Checkout() {
         <aside className="h-fit border bg-card p-6">
           <h2 className="mb-4 text-3xl">Order summary</h2>
           <ul className="mb-5 space-y-3">
-            {lines.map((l) => (
-              <li key={l.slug} className="flex items-center gap-3 text-sm">
-                <img src={PRODUCTS[l.slug].image} alt="" className="h-14 w-14 object-cover" />
-                <span className="flex-1">{PRODUCTS[l.slug].name} × {l.qty}</span>
-                <span>{formatINR(PRODUCTS[l.slug].price * l.qty)}</span>
-              </li>
-            ))}
+            {lines.map((l) => {
+              const product = PRODUCTS[l.slug];
+              const variant = getProductVariant(product, l.size);
+              return (
+                <li key={`${l.slug}-${l.size}`} className="flex items-center gap-3 text-sm">
+                  <img src={product.image} alt="" className="h-14 w-14 object-cover" />
+                  <span className="flex-1">{product.name} · {displaySize(l.size)} × {l.qty}</span>
+                  <span>{formatINR(variant.price * l.qty)}</span>
+                </li>
+              );
+            })}
           </ul>
           <OrderSummary />
         </aside>

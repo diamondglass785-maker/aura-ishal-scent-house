@@ -8,3 +8,9 @@
 - [x] Inspect live Netlify media requests and packaged filenames.
 - [x] Make the production export use portable media paths without changing the originals or design.
 - [x] Verify desktop/mobile playback, product images, and galleries; deliver a corrected build ZIP.
+
+# Requested video, variants, and Ishal gallery updates
+- [x] Use the provided Ishal sunset photo as the autoplaying, muted, looping homepage video poster.
+- [x] Add both confirmed size prices to the existing Aura and Ishal product choices, cart, and checkout.
+- [x] Append the two provided unaltered photos after the current Ishal gallery images.
+- [ ] Verify desktop/mobile playback, all four price/size combinations, and the complete Ishal gallery.

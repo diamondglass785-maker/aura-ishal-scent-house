@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Gift, ShieldCheck, Truck, MessageCircle, Pause, Play, Volume2, VolumeX, Maximize } from "lucide-react";
+import { Gift, ShieldCheck, Truck, MessageCircle, Maximize } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
@@ -28,27 +28,24 @@ export const Route = createFileRoute("/")({
 
 function Hero() {
   const video = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(true);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      video.current?.play().catch(() => setPlaying(false));
-    }
+    const element = video.current;
+    if (!element) return;
+    element.muted = true;
+    element.play().catch(() => {});
   }, []);
   return (
     <section className="relative h-[90svh] min-h-[520px] overflow-hidden bg-background">
       <div className="absolute inset-0">
         {failed ? <img src={ASSETS.filmPoster} alt="VIP Perfume Aura bottle and presentation box" className="h-full w-full object-contain" /> :
-          <video ref={video} className="h-full w-full object-contain" poster={ASSETS.filmPoster} muted={muted} loop playsInline preload="auto" aria-label="VIP Perfume brand film" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)}>
+          <video ref={video} className="h-full w-full object-contain" poster={ASSETS.filmPoster} autoPlay muted loop playsInline preload="auto" aria-label="VIP Perfume brand film" onError={() => setFailed(true)}>
             <source src={ASSETS.brandFilmWebm} type="video/webm" />
             <source src={ASSETS.brandFilm} type="video/mp4" />
           </video>}
       </div>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/20" />
       {!failed && <div className="absolute right-5 top-28 z-20 flex gap-2">
-        <Button variant="outline" size="icon" title={playing ? "Pause video" : "Play video"} aria-label={playing ? "Pause video" : "Play video"} onClick={() => { const v = video.current; if (!v) return; if (v.paused) v.play().catch(() => setPlaying(false)); else v.pause(); }}>{playing ? <Pause /> : <Play />}</Button>
-        <Button variant="outline" size="icon" title={muted ? "Turn sound on" : "Mute video"} aria-label={muted ? "Turn sound on" : "Mute video"} onClick={() => setMuted((m) => !m)}>{muted ? <VolumeX /> : <Volume2 />}</Button>
         <Button variant="outline" size="icon" title="Full screen video" aria-label="Full screen video" onClick={() => video.current?.requestFullscreen?.().catch(() => {})}><Maximize /></Button>
       </div>}
       <div className="relative z-10 mx-auto flex h-full max-w-5xl flex-col items-center justify-end px-5 pb-8 text-center">

@@ -2,17 +2,20 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Check, Heart, Minus, Plus, Truck, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
-import { discountPct, formatINR, PRODUCT_LIST, type Product } from "@/lib/products";
+import { discountPct, displaySize, formatINR, getProductVariant, PRODUCT_LIST, type Product, type ProductSize } from "@/lib/products";
 import { Gallery } from "./Gallery";
 import { Reveal } from "./Reveal";
 
 export function ProductDetail({ product }: { product: Product }) {
   const { add, wishlist, toggleWish } = useCart();
   const [qty, setQty] = useState(1);
+  const [selectedSize, setSelectedSize] = useState<ProductSize>(product.size);
   const navigate = useNavigate();
   const wished = wishlist.includes(product.slug);
-  const other = PRODUCT_LIST.find((p) => p.slug !== product.slug)!;
+  const other = PRODUCT_LIST.find((p) => p.slug !== product.slug);
+  const variant = getProductVariant(product, selectedSize);
 
   return (
     <main className="pt-24">
@@ -22,13 +25,29 @@ export function ProductDetail({ product }: { product: Product }) {
       <section className="mx-auto grid max-w-7xl gap-10 px-5 lg:grid-cols-2 lg:gap-16 lg:px-8">
         <Gallery images={product.gallery} />
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <p className="eyebrow">Eau de Parfum · {product.size}</p>
+          <p className="eyebrow">Eau de Parfum · {displaySize(selectedSize)}</p>
           <h1 className="mt-3 text-4xl sm:text-5xl text-gold-gradient">{product.name}</h1>
           <p className="mt-3 font-display text-xl italic text-champagne">{product.tagline}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label={`${product.shortName} size`}>
+            <span className="mr-1 text-xs text-muted-foreground">Choose size</span>
+            {product.variants.map((option) => (
+              <Button
+                key={option.size}
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-pressed={selectedSize === option.size}
+                onClick={() => setSelectedSize(option.size)}
+                className={`h-9 min-w-[84px] rounded-none border-gold px-4 text-xs ${selectedSize === option.size ? "bg-gold text-onyx hover:bg-gold" : "bg-transparent text-champagne"}`}
+              >
+                {displaySize(option.size)}
+              </Button>
+            ))}
+          </div>
           <div className="mt-6 flex items-baseline gap-4">
-            <span className="text-3xl font-light text-ivory">{formatINR(product.price)}</span>
-            <span className="text-muted-foreground line-through">{formatINR(product.mrp)}</span>
-            <span className="bg-gold px-2 py-0.5 text-xs font-semibold text-onyx">{discountPct(product)}% OFF</span>
+            <span className="text-3xl font-light text-ivory">{formatINR(variant.price)}</span>
+            <span className="text-muted-foreground line-through">{formatINR(variant.mrp)}</span>
+            <span className="bg-gold px-2 py-0.5 text-xs font-semibold text-onyx">{discountPct(variant)}% OFF</span>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">Inclusive of all taxes</p>
           <p className="mt-6 leading-relaxed text-ivory/80">{product.description}</p>
@@ -55,8 +74,8 @@ export function ProductDetail({ product }: { product: Product }) {
             </button>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <button className="btn-outline-gold" disabled={!product.inStock} onClick={() => { add(product.slug, qty); toast.success(`${product.shortName} × ${qty} added to bag`, { action: { label: "View bag", onClick: () => navigate({ to: "/cart" }) } }); }}>Add to cart</button>
-            <button className="btn-gold" disabled={!product.inStock} onClick={() => { add(product.slug, qty); navigate({ to: "/checkout" }); }}>Buy now</button>
+            <button className="btn-outline-gold" disabled={!product.inStock} onClick={() => { add(product.slug, selectedSize, qty); toast.success(`${product.shortName} · ${displaySize(selectedSize)} × ${qty} added to bag`, { action: { label: "View bag", onClick: () => navigate({ to: "/cart" }) } }); }}>Add to cart</button>
+            <button className="btn-gold" disabled={!product.inStock} onClick={() => { add(product.slug, selectedSize, qty); navigate({ to: "/checkout" }); }}>Buy now</button>
           </div>
 
           <div className="mt-8 space-y-3 border-t pt-6 text-sm text-ivory/75">
@@ -67,7 +86,7 @@ export function ProductDetail({ product }: { product: Product }) {
         </div>
       </section>
 
-      <Reveal as="section" className="mx-auto mt-24 max-w-7xl px-5 lg:px-8">
+      {other && <Reveal as="section" className="mx-auto mt-24 max-w-7xl px-5 lg:px-8">
         <p className="eyebrow">Also in the collection</p>
         <Link to={`/${other.slug}`} className="group mt-4 grid items-center gap-6 border p-5 sm:grid-cols-[160px_1fr_auto]">
           <img src={other.image} alt={other.name} loading="lazy" className="aspect-square w-full object-cover sm:w-40" />
@@ -77,7 +96,7 @@ export function ProductDetail({ product }: { product: Product }) {
           </div>
           <span className="btn-outline-gold">View {other.shortName}</span>
         </Link>
-      </Reveal>
+      </Reveal>}
     </main>
   );
 }

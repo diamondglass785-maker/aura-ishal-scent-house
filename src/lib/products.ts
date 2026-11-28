@@ -6,6 +6,9 @@ import auraCloseup from "@/assets/uploads/aura-closeup.jpg.asset.json";
 import auraWatch from "@/assets/uploads/aura-watch.jpg.asset.json";
 import ishalWater from "@/assets/uploads/ishal-water.jpg.asset.json";
 import ishalPresentation from "@/assets/uploads/ishal-presentation.jpg.asset.json";
+import ishalHeroPoster from "@/assets/uploads/ishal-hero-poster.jpg.asset.json";
+import auraSplashGallery from "@/assets/uploads/aura-splash-gallery.jpg.asset.json";
+import ishalUnderwaterGallery from "@/assets/uploads/ishal-underwater-gallery.jpg.asset.json";
 import brandFilm from "@/assets/uploads/brand-film.mp4.asset.json";
 import brandFilmWebm from "@/assets/uploads/brand-film.webm.asset.json";
 import heroPoster from "@/assets/hero-poster.jpg";
@@ -15,14 +18,17 @@ const auraImg = auraOriginal.url;
 const ishalImg = ishalOriginal.url;
 
 export type GalleryImage = { src: string; alt: string; caption: string; pendingOriginal?: boolean };
+export type ProductSize = "30ml" | "50ml";
+export type ProductVariant = { size: ProductSize; mrp: number; price: number };
 
 export type Product = {
   slug: "aura" | "ishal";
   name: string;
   shortName: string;
-  size: string;
+  size: ProductSize;
   mrp: number;
   price: number;
+  variants: ProductVariant[];
   image: string;
   tagline: string;
   description: string;
@@ -38,8 +44,12 @@ export const PRODUCTS: Record<Product["slug"], Product> = {
     name: "VIP PERFUME AURA",
     shortName: "Aura",
     size: "50ml",
-    mrp: 999,
-    price: 499,
+    mrp: 900,
+    price: 450,
+    variants: [
+      { size: "30ml", mrp: 700, price: 350 },
+      { size: "50ml", mrp: 900, price: 450 },
+    ],
     image: auraImg,
     tagline: "Bold opening. Warm, memorable character.",
     description:
@@ -64,8 +74,12 @@ export const PRODUCTS: Record<Product["slug"], Product> = {
     name: "VIP PERFUME ISHAL",
     shortName: "Ishal",
     size: "50ml",
-    mrp: 999,
-    price: 499,
+    mrp: 900,
+    price: 450,
+    variants: [
+      { size: "30ml", mrp: 700, price: 350 },
+      { size: "50ml", mrp: 900, price: 450 },
+    ],
     image: ishalImg,
     tagline: "Distinctive character in black and gold.",
     description:
@@ -80,6 +94,8 @@ export const PRODUCTS: Record<Product["slug"], Product> = {
       { src: ishalImg, alt: "VIP Perfume Ishal bottle and box", caption: "Bottle & box" },
       { src: ishalWater.url, alt: "VIP Perfume Ishal bottle on golden water", caption: "On water" },
       { src: ishalPresentation.url, alt: "VIP Perfume Ishal in its presentation box", caption: "Presentation box" },
+      { src: auraSplashGallery.url, alt: "VIP Perfume Aura bottle and box with a water splash on a white background", caption: "Water splash" },
+      { src: ishalUnderwaterGallery.url, alt: "VIP Perfume bottle underwater among bubbles and coral", caption: "Underwater" },
     ],
     inStock: true,
   },
@@ -87,7 +103,17 @@ export const PRODUCTS: Record<Product["slug"], Product> = {
 
 export const PRODUCT_LIST = Object.values(PRODUCTS);
 
-export const discountPct = (p: Product) => Math.round(((p.mrp - p.price) / p.mrp) * 100);
+export function getProductVariant(product: Product, size: ProductSize): ProductVariant {
+  return product.variants.find((variant) => variant.size === size) ?? {
+    size: product.size,
+    mrp: product.mrp,
+    price: product.price,
+  };
+}
+
+export const displaySize = (size: ProductSize) => size === "30ml" ? "30 ml" : "50 ml";
+
+export const discountPct = (p: Pick<ProductVariant, "mrp" | "price">) => Math.round(((p.mrp - p.price) / p.mrp) * 100);
 
 export const formatINR = (n: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
@@ -113,4 +139,4 @@ export const CONTACT = {
   amazon: "https://amzn.in/d/0cLmjadw",
 };
 
-export const ASSETS = { heroPoster, amberWave, brandFilm: brandFilm.url, brandFilmWebm: brandFilmWebm.url, filmPoster: auraPresentation.url };
+export const ASSETS = { heroPoster, amberWave, brandFilm: brandFilm.url, brandFilmWebm: brandFilmWebm.url, filmPoster: ishalHeroPoster.url };

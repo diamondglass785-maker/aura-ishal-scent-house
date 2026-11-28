@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CONTACT, formatINR } from "@/lib/products";
 
-type Order = { orderId: string; items: { name: string; qty: number; price: number }[]; total: number; paymentStatus: string; customer: { name: string } };
+type Order = { orderId: string; items: { name: string; size?: string; qty: number; price: number }[]; total: number; paymentStatus: string; customer: { name: string } };
 
 export const Route = createFileRoute("/order-confirmation")({
   head: () => ({
@@ -42,7 +42,7 @@ function Confirmation() {
         </div>
         <ul className="mt-6 divide-y border-y text-sm">
           {order.items.map((i) => (
-            <li key={i.name} className="flex justify-between py-3"><span>{i.name} × {i.qty}</span><span>{formatINR(i.price * i.qty)}</span></li>
+            <li key={`${i.name}-${i.size ?? "default"}`} className="flex justify-between py-3"><span>{i.name}{i.size ? ` · ${i.size === "30ml" ? "30 ml" : "50 ml"}` : ""} × {i.qty}</span><span>{formatINR(i.price * i.qty)}</span></li>
           ))}
         </ul>
         <p className="mt-4 flex justify-between font-display text-2xl"><span>Total</span><span className="text-champagne">{formatINR(order.total)}</span></p>

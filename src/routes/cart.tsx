@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useCart } from "@/lib/cart";
-import { cartTotals, formatINR, PRODUCTS } from "@/lib/products";
+import { cartTotals, displaySize, formatINR, getProductVariant, PRODUCTS } from "@/lib/products";
 
 const TITLE = "Shopping Cart | VIP Perfume India";
 const DESC = "Review your VIP Perfume order, update quantities, check your order total, and proceed to secure checkout.";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/cart")({
 
 export function OrderSummary() {
   const { lines } = useCart();
-  const items = lines.map((l) => ({ ...PRODUCTS[l.slug], qty: l.qty }));
+  const items = lines.map((l) => ({ ...PRODUCTS[l.slug], ...getProductVariant(PRODUCTS[l.slug], l.size), qty: l.qty }));
   const t = cartTotals(items);
   return (
     <dl className="space-y-3 text-sm">
@@ -53,23 +53,24 @@ function CartPage() {
           <ul className="divide-y border-y">
             {lines.map((l) => {
               const p = PRODUCTS[l.slug];
+              const variant = getProductVariant(p, l.size);
               return (
-                <li key={l.slug} className="grid grid-cols-[88px_minmax(0,1fr)] gap-4 py-6 sm:grid-cols-[110px_minmax(0,1fr)_auto]">
+                <li key={`${l.slug}-${l.size}`} className="grid grid-cols-[88px_minmax(0,1fr)] gap-4 py-6 sm:grid-cols-[110px_minmax(0,1fr)_auto]">
                   <Link to={`/${p.slug}`}><img src={p.image} alt={p.name} className="aspect-square w-full object-cover" /></Link>
                   <div className="min-w-0">
                     <Link to={`/${p.slug}`} className="font-display text-2xl text-ivory">{p.name}</Link>
-                    <p className="text-xs text-muted-foreground">{p.size}</p>
-                    <p className="mt-1 text-sm"><span className="text-champagne">{formatINR(p.price)}</span> <span className="ml-2 text-muted-foreground line-through">{formatINR(p.mrp)}</span></p>
+                    <p className="text-xs text-muted-foreground">{displaySize(l.size)}</p>
+                    <p className="mt-1 text-sm"><span className="text-champagne">{formatINR(variant.price)}</span> <span className="ml-2 text-muted-foreground line-through">{formatINR(variant.mrp)}</span></p>
                     <div className="mt-3 flex items-center gap-4">
-                      <div className="flex items-center border" role="group" aria-label={`Quantity for ${p.shortName}`}>
-                        <button className="p-2 text-champagne" aria-label="Decrease" onClick={() => setQty(l.slug, l.qty - 1)}><Minus size={13} /></button>
+                      <div className="flex items-center border" role="group" aria-label={`Quantity for ${p.shortName} ${displaySize(l.size)}`}>
+                        <button className="p-2 text-champagne" aria-label={`Decrease ${p.shortName} ${displaySize(l.size)}`} onClick={() => setQty(l.slug, l.size, l.qty - 1)}><Minus size={13} /></button>
                         <span className="w-8 text-center text-sm">{l.qty}</span>
-                        <button className="p-2 text-champagne" aria-label="Increase" onClick={() => setQty(l.slug, l.qty + 1)}><Plus size={13} /></button>
+                        <button className="p-2 text-champagne" aria-label={`Increase ${p.shortName} ${displaySize(l.size)}`} onClick={() => setQty(l.slug, l.size, l.qty + 1)}><Plus size={13} /></button>
                       </div>
-                      <button className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive" onClick={() => remove(l.slug)} aria-label={`Remove ${p.shortName}`}><Trash2 size={14} /> Remove</button>
+                      <button className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive" onClick={() => remove(l.slug, l.size)} aria-label={`Remove ${p.shortName} ${displaySize(l.size)}`}><Trash2 size={14} /> Remove</button>
                     </div>
                   </div>
-                  <p className="col-span-2 text-right text-ivory sm:col-span-1">{formatINR(p.price * l.qty)}</p>
+                  <p className="col-span-2 text-right text-ivory sm:col-span-1">{formatINR(variant.price * l.qty)}</p>
                 </li>
               );
             })}
