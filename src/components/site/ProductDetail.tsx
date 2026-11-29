@@ -52,9 +52,10 @@ export function ProductDetail({ product }: { product: Product }) {
           <p className="mt-1 text-xs text-muted-foreground">Inclusive of all taxes</p>
           <p className="mt-6 leading-relaxed text-ivory/80">{product.description}</p>
           <ul className="mt-6 space-y-2">
-            {product.highlights.map((h) => (
-              <li key={h} className="flex items-center gap-3 text-sm text-ivory/85"><Check size={15} className="text-gold" /> {h}</li>
-            ))}
+            {product.highlights.map((h) => {
+              const highlight = h === "50ml Eau de Parfum format" ? `${displaySize(selectedSize)} Eau de Parfum format` : h;
+              return <li key={h} className="flex items-center gap-3 text-sm text-ivory/85"><Check size={15} className="text-gold" /> {highlight}</li>;
+            })}
           </ul>
           <p className="mt-6 text-sm"><span className={product.inStock ? "text-champagne" : "text-destructive"}>●</span> {product.inStock ? "In stock — ready to ship" : "Out of stock"}</p>
 
