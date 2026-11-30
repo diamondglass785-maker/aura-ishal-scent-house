@@ -13,4 +13,4 @@
 - [x] Use the provided Ishal sunset photo as the autoplaying, muted, looping homepage video poster.
 - [x] Add both confirmed size prices to the existing Aura and Ishal product choices, cart, and checkout.
 - [x] Append the two provided unaltered photos after the current Ishal gallery images.
-- [ ] Verify desktop/mobile playback, all four price/size combinations, and the complete Ishal gallery.
+- [x] Verify desktop/mobile playback, all four price/size combinations, and the complete Ishal gallery.
