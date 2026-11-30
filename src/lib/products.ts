@@ -139,4 +139,6 @@ export const CONTACT = {
   amazon: "https://amzn.in/d/0cLmjadw",
 };
 
+export const FLIPKART_PRODUCT_URL = "https://dl.flipkart.com/s/2n1G!gNNNN";
+
 export const ASSETS = { heroPoster, amberWave, brandFilm: brandFilm.url, brandFilmWebm: brandFilmWebm.url, filmPoster: ishalHeroPoster.url };

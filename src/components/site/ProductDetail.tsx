@@ -1,10 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, Heart, Minus, Plus, Truck, RotateCcw } from "lucide-react";
+import { Check, Heart, Minus, Plus, Truck, RotateCcw, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
-import { discountPct, displaySize, formatINR, getProductVariant, PRODUCT_LIST, type Product, type ProductSize } from "@/lib/products";
+import { discountPct, displaySize, FLIPKART_PRODUCT_URL, formatINR, getProductVariant, PRODUCT_LIST, type Product, type ProductSize } from "@/lib/products";
 import { Gallery } from "./Gallery";
 import { Reveal } from "./Reveal";
 
@@ -74,9 +74,20 @@ export function ProductDetail({ product }: { product: Product }) {
               <Heart size={18} fill={wished ? "currentColor" : "none"} />
             </button>
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className={`mt-4 grid gap-3 ${product.slug === "aura" ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
             <button className="btn-outline-gold" disabled={!product.inStock} onClick={() => { add(product.slug, selectedSize, qty); toast.success(`${product.shortName} · ${displaySize(selectedSize)} × ${qty} added to bag`, { action: { label: "View bag", onClick: () => navigate({ to: "/cart" }) } }); }}>Add to cart</button>
             <button className="btn-gold" disabled={!product.inStock} onClick={() => { add(product.slug, selectedSize, qty); navigate({ to: "/checkout" }); }}>Buy now</button>
+            {product.slug === "aura" && (
+              <a
+                href={FLIPKART_PRODUCT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Buy VIP Aura on Flipkart (opens in a new tab)"
+                className="btn-outline-gold min-h-[46px] w-full px-3 text-center"
+              >
+                Buy on Flipkart <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            )}
           </div>
 
           <div className="mt-8 space-y-3 border-t pt-6 text-sm text-ivory/75">

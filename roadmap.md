@@ -14,3 +14,9 @@
 - [x] Add both confirmed size prices to the existing Aura and Ishal product choices, cart, and checkout.
 - [x] Append the two provided unaltered photos after the current Ishal gallery images.
 - [x] Verify desktop/mobile playback, all four price/size combinations, and the complete Ishal gallery.
+
+# Flipkart link and listing photos
+- [x] Confirm the supplied Flipkart listing belongs on the VIP Aura page only.
+- [ ] Add a responsive Buy on Flipkart button to VIP Aura using the exact supplied link.
+- [ ] Receive and prepare listing photos for showroom-style background and lighting edits.
+- [ ] Verify the button on desktop and mobile.
