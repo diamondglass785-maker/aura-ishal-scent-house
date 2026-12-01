@@ -17,6 +17,6 @@
 
 # Flipkart link and listing photos
 - [x] Confirm the supplied Flipkart listing belongs on the VIP Aura page only.
-- [ ] Add a responsive Buy on Flipkart button to VIP Aura using the exact supplied link.
-- [ ] Receive and prepare listing photos for showroom-style background and lighting edits.
-- [ ] Verify the button on desktop and mobile.
+- [x] Add a responsive Buy on Flipkart button to VIP Aura using the exact supplied link.
+- [x] Leave existing images unchanged; skip photo cleanup at the user's direction.
+- [x] Verify the button on desktop and mobile.
